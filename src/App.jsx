@@ -11,6 +11,8 @@ const ArchiveIcon = () => '📦';
 const BinIcon = () => '🗑️';
 
 function App() {
+  const [summary, setSummary] = useState(""); // Holds the summary text
+  const [isSummarizing, setIsSummarizing] = useState(false); // Shows a loading spinner/text
   const [notes, setNotes] = useState([]);
   const [newNoteTitle, setNewNoteTitle] = useState("");
   const [newNoteContent, setNewNoteContent] = useState("");
@@ -113,6 +115,31 @@ function App() {
       console.error("Error updating note:", error);
       alert("Failed to update note. Check console for details.");
     });
+  };
+  // --- New Summarize Function ---
+  const handleSummarize = (note) => {
+    setIsSummarizing(true); // Show loading
+    setSummary(""); // Clear old summary
+
+    fetch(`${API_BASE_URL}/${note.id}/summarize`, {
+      method: 'POST'
+    })
+    .then(res => res.text()) // The API returns plain text, not JSON
+    .then(summaryText => {
+      setSummary(summaryText); // Show the summary modal
+    })
+    .catch(err => {
+      console.error("Error summarizing:", err);
+      setSummary("Failed to get summary.");
+    })
+    .finally(() => {
+      setIsSummarizing(false); // Hide loading
+    });
+  };
+
+  // --- New function to close the modal ---
+  const closeSummaryModal = () => {
+    setSummary("");
   };
 
 // --- New Status Update Functions ---
@@ -272,6 +299,12 @@ const handleDeletePermanent = (id) => {
       <button className="icon-button delete-button" onClick={() => updateNoteStatus(note.id, 'bin')}>
         Bin
       </button>
+      <button 
+        onClick={() => handleSummarize(note)}
+        disabled={isSummarizing} // Disable button while loading
+      >
+        {isSummarizing ? "..." : "Summarize"}
+      </button>
     </>
   )}
 
@@ -338,6 +371,30 @@ const handleDeletePermanent = (id) => {
           </div>
         </div>
       )}
+      
+
+      {/* --- NEW SUMMARY MODAL --- */}
+      {summary && (
+        <div className="modal-overlay" onClick={closeSummaryModal}>
+          <div className="modal-content" onClick={e => e.stopPropagation()}>
+            <div className="summary-modal">
+              <h2>AI Summary</h2>
+              <p className="summary-text">{summary}</p>
+              <div className="edit-form-actions">
+                <button 
+                  type="button" 
+                  className="button-primary" 
+                  onClick={closeSummaryModal}
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+    
     </div>
   );
 }

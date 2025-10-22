@@ -390,3 +390,11 @@ html, body, #root {
   background-color: var(--text-color-secondary);
   color: var(--bg-secondary-color);
 }
+/* --- 11. SUMMARY MODAL --- */
+.summary-text {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  white-space: pre-wrap; /* Respects line breaks from the AI */
+  padding: 1rem 0;
+  color: var(--text-color-secondary);
+}
